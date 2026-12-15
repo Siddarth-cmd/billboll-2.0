@@ -1,6 +1,8 @@
-# DevOps Lab — Experiments 6, 7 and 10
+# DevOps Lab — All Experiment Cheat Sheets
 
-## Experiment 6 — Infrastructure as Code using Terraform
+Experiments 4, 6, 7, 8 and 10 — commands, code and execution steps. Experiment 8 follows the Postman/Docker manual.
+
+## Experiment 4 — Infrastructure as Code using Terraform
 
 Prerequisites: Terraform and Docker Desktop (running).
 
@@ -111,6 +113,87 @@ Optional cleanup, only after successful destruction:
 cd ..
 rmdir /s /q TerraformLab
 ```
+
+---
+
+## Experiment 6 — Automated Functional Testing with Selenium and Java
+
+### 1. Setup
+
+```cmd
+java -version
+javac -version
+```
+
+Eclipse: File > New > Maven Project > Create a simple project. Group ID: `labc`; Artifact ID: `labc`; packaging: `jar`.
+
+### 2. pom.xml
+
+```xml
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>labc</groupId>
+    <artifactId>labc</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>org.seleniumhq.selenium</groupId>
+            <artifactId>selenium-java</artifactId>
+            <version>4.54.0</version>
+        </dependency>
+    </dependencies>
+</project>
+```
+
+Save; Maven > Update Project. Use the Selenium version available in the lab if different. Create class `labc` in package `labc.labc` under `src/main/java`.
+
+### 3. labc.java
+
+```java
+package labc.labc;
+
+import java.time.Duration;
+import org.openqa.selenium.*;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.*;
+
+public class labc {
+    public static void main(String[] args) throws Exception {
+        String username = "YOUR_USERNAME";
+        String password = "YOUR_PASSWORD";
+        String expectedTitle = "IONERP";
+        WebDriver driver = new ChromeDriver();
+        try {
+            driver.manage().window().maximize();
+            driver.get("https://vvce.ion-education.in/login");
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("username"))).sendKeys(username);
+            driver.findElement(By.id("password")).sendKeys(password);
+            driver.findElement(By.xpath("//button[@type='submit' and normalize-space()='Sign In']")).click();
+            Thread.sleep(3000);
+            String actualTitle = driver.getTitle();
+            boolean isPass = expectedTitle.equals(actualTitle);
+            System.out.println("RESULT: " + (isPass ? "PASS" : "FAIL"));
+            System.out.println("Expected Title: " + expectedTitle);
+            System.out.println("Actual Title: " + actualTitle);
+        } finally {
+            driver.quit();
+        }
+    }
+}
+```
+
+Run As > Java Application. Enter authorized credentials locally; never commit passwords.
+
+PASS: `expectedTitle = "IONERP"`.
+
+FAIL: change to `expectedTitle = "Google"` and rerun.
+
+Expected PASS/FAIL assumes actual title is IONERP. This validates the page title, not authentication itself.
 
 ---
 
@@ -306,6 +389,118 @@ git push
 ```
 
 Keep Jenkins authentication enabled. Close Pinggy with Ctrl+C after the experiment. If the tunnel disconnects, restart it and update the webhook URL.
+
+---
+
+## Experiment 8 — REST API Testing with Postman and Docker
+
+### 1. Start API
+
+```cmd
+docker --version
+docker ps
+docker pull anilkumarbh/abh-json:1.0
+docker images
+docker rm -f devops-api
+docker run -d --name devops-api -p 4000:3000 anilkumarbh/abh-json:1.0
+docker ps
+start http://localhost:4000/posts
+```
+
+Open Postman. For POST and PUT choose Body > raw > JSON. Paste tests in Scripts > Post-response (or Tests). Click Send for each request. Use the actual ID returned by POST instead of 2 if different.
+
+### 2. POST — Create
+
+URL: `http://localhost:4000/posts`
+
+```json
+{
+    "title": "DevOps Lab Exam",
+    "body": "Testing POST via Docker",
+    "userId": 1
+}
+```
+
+```javascript
+pm.test("Status 201", () => pm.response.to.have.status(201));
+pm.test("Check Title", () =>
+    pm.expect(pm.response.json().title).to.eql("DevOps Lab Exam"));
+```
+
+Expected: 201 Created, 2/2 tests passed.
+
+### 3. GET — All posts
+
+URL: `http://localhost:4000/posts`
+
+```javascript
+pm.test("Status 200", () => pm.response.to.have.status(200));
+```
+
+Expected: 200 OK, 1/1 passed.
+
+### 4. GET — Single post
+
+URL: `http://localhost:4000/posts/2`
+
+```javascript
+pm.test("Status 200", () => pm.response.to.have.status(200));
+pm.test("Check Title", () =>
+    pm.expect(pm.response.json().title).to.eql("DevOps Lab Exam"));
+```
+
+Expected: 200 OK, 2/2 passed.
+
+### 5. PUT — Update
+
+URL: `http://localhost:4000/posts/2`
+
+```json
+{
+    "title": "Updated Local Post",
+    "body": "Updated via PUT",
+    "userId": 1
+}
+```
+
+```javascript
+pm.test("Status 200", () => pm.response.to.have.status(200));
+pm.test("Check Update", () =>
+    pm.expect(pm.response.json().title).to.eql("Updated Local Post"));
+```
+
+Expected: 200 OK, 2/2 passed.
+
+Optional failure: change the expected title in the PUT test to `Wrong Title`, send again (1/2 passed), then restore the correct test.
+
+### 6. DELETE — Remove
+
+URL: `http://localhost:4000/posts/2`
+
+```javascript
+pm.test("Status 200", () => pm.response.to.have.status(200));
+```
+
+Expected: 200 OK, 1/1 passed.
+
+### 7. GET — Negative test after DELETE
+
+URL: `http://localhost:4000/posts/2`
+
+```javascript
+pm.test("Status 404", () => pm.response.to.have.status(404));
+```
+
+Expected: 404 Not Found, 1/1 passed. Total: 9/9 tests passed.
+
+### 8. Logs and cleanup
+
+```cmd
+docker logs devops-api
+docker rm -f devops-api
+```
+
+To reset, rerun the container creation command from step 1.
 
 ---
 
