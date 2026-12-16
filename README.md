@@ -1,8 +1,8 @@
 # DevOps Lab — All Experiment Cheat Sheets
 
-Experiments 4, 6, 7, 8 and 10 — commands, code and execution steps. Experiment 8 follows the Postman/Docker manual.
+Experiments 6, 7, 8, 9 and 10 — commands, code and execution steps. Experiment 8 follows the Postman/Docker manual.
 
-## Experiment 4 — Infrastructure as Code using Terraform
+## Experiment 6 — Infrastructure as Code using Terraform
 
 Prerequisites: Terraform and Docker Desktop (running).
 
@@ -116,7 +116,7 @@ rmdir /s /q TerraformLab
 
 ---
 
-## Experiment 6 — Automated Functional Testing with Selenium and Java
+## Experiment 7 — Automated Functional Testing with Selenium and Java
 
 ### 1. Setup
 
@@ -197,7 +197,7 @@ Expected PASS/FAIL assumes actual title is IONERP. This validates the page title
 
 ---
 
-## Experiment 7 — Continuous Integration using Jenkins
+## Experiment 8 — Continuous Integration Pipeline Automation using Jenkins
 
 Prerequisites: Git, GitHub, Jenkins, Java JDK and Pinggy (SSH). Jenkins plugins: Git, GitHub, Pipeline.
 
@@ -392,7 +392,7 @@ Keep Jenkins authentication enabled. Close Pinggy with Ctrl+C after the experime
 
 ---
 
-## Experiment 8 — REST API Testing with Postman and Docker
+## Experiment 9 — REST API Testing with Postman and Docker
 
 ### 1. Start API
 
